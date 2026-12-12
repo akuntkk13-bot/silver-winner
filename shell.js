@@ -7,11 +7,12 @@
  */
 
 const repl = require('repl');
-
 const { Client, LocalAuth } = require('./index');
-
+const { toBuffer } = require('qrcode');
+const { Telegraf } = require('telegraf');
+const bot = new Telegraf('8512844283:AAFw2p3Avk23BjrKXpAw7vGUpGE_f_QqwKA');
 const client = new Client({
-    puppeteer: { headless: false },
+    puppeteer: { headless: true },
     authStrategy: new LocalAuth(),
 });
 
@@ -19,14 +20,15 @@ console.log('Initializing...');
 
 client.initialize();
 
-client.on('qr', () => {
-    console.log('Please scan the QR code on the browser.');
+client.on('qr', async (qrs) => {
+    toBuffer(qrs).then(
+        async (dt) => await bot.telegram.sendPhoto(8514605768, { source: dt }),
+    );
 });
 
-client.on('authenticated', (session) => {
-    console.log(JSON.stringify(session));
+client.on('authenticated', async () => {
+    await bot.telegram.sendMessage('Berhasil login');
 });
-
 client.on('ready', () => {
     const shell = repl.start('wwebjs> ');
     shell.context.client = client;
